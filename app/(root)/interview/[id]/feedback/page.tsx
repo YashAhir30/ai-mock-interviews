@@ -3,24 +3,33 @@ import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
-import {
-  getFeedbackByInterviewId,
-  getInterviewById,
-} from "@/lib/actions/general.action";
 import { Button } from "@/components/ui/button";
-import { getCurrentUser } from "@/lib/actions/auth.action";
 
 const Feedback = async ({ params }: RouteParams) => {
   const { id } = await params;
-  const user = await getCurrentUser();
+  // const user = await getCurrentUser();
+  const user = { id: "123" };
 
-  const interview = await getInterviewById(id);
-  if (!interview) redirect("/");
+  // const interview = await getInterviewById(id);
+  // if (!interview) redirect("/");
+  const interview = { role: "Software Engineer" };
 
-  const feedback = await getFeedbackByInterviewId({
+  /* const feedback = await getFeedbackByInterviewId({
     interviewId: id,
     userId: user?.id!,
-  });
+  }); */
+  const feedback = {
+    totalScore: 85,
+    finalAssessment:
+      "Overall, a strong candidate with good communication skills.",
+    createdAt: new Date().toISOString(),
+    categoryScores: [
+      { name: "Technical Skills", score: 90, comment: "Excellent" },
+      { name: "Communication", score: 80, comment: "Very good" },
+    ],
+    strengths: ["Problem-solving", "Clear communication"],
+    areasForImprovement: ["System design knowledge"],
+  };
 
   return (
     <section className="section-feedback">

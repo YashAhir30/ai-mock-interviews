@@ -1,8 +1,13 @@
 import Agent from "@/components/Agent";
-import { getCurrentUser } from "@/lib/actions/auth.action";
+// import { getCurrentUser } from "@/lib/actions/auth.action";
 
 const Page = async () => {
-  const user = await getCurrentUser();
+  // const user = await getCurrentUser();
+  const user = {
+    name: "John Doe",
+    id: "123",
+    profileURL: "/user-avatar.png",
+  };
 
   return (
     <>

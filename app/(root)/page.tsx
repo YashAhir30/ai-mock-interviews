@@ -4,19 +4,38 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import InterviewCard from "@/components/InterviewCard";
 
-import { getCurrentUser } from "@/lib/actions/auth.action";
+/* import { getCurrentUser } from "@/lib/actions/auth.action";
 import {
   getInterviewsByUserId,
   getLatestInterviews,
-} from "@/lib/actions/general.action";
+} from "@/lib/actions/general.action"; */
 
 async function Home() {
-  const user = await getCurrentUser();
+  // const user = await getCurrentUser();
+  const user = { id: "123" };
 
-  const [userInterviews, allInterview] = await Promise.all([
+  /* const [userInterviews, allInterview] = await Promise.all([
     getInterviewsByUserId(user?.id!),
     getLatestInterviews({ userId: user?.id! }),
-  ]);
+  ]); */
+  const userInterviews = [
+    {
+      id: "1",
+      role: "Frontend Developer",
+      type: "Behavioral",
+      techstack: ["React", "CSS"],
+      createdAt: new Date().toISOString(),
+    },
+  ];
+  const allInterview = [
+    {
+      id: "2",
+      role: "Backend Developer",
+      type: "Technical",
+      techstack: ["Node.js", "Express"],
+      createdAt: new Date().toISOString(),
+    },
+  ];
 
   const hasPastInterviews = userInterviews?.length! > 0;
   const hasUpcomingInterviews = allInterview?.length! > 0;

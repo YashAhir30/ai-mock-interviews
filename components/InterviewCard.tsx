@@ -6,7 +6,6 @@ import { Button } from "./ui/button";
 import DisplayTechIcons from "./DisplayTechIcons";
 
 import { cn, getRandomInterviewCover } from "@/lib/utils";
-import { getFeedbackByInterviewId } from "@/lib/actions/general.action";
 
 const InterviewCard = async ({
   interviewId,
@@ -16,12 +15,20 @@ const InterviewCard = async ({
   techstack,
   createdAt,
 }: InterviewCardProps) => {
-  const feedback =
+  /* const feedback =
     userId && interviewId
       ? await getFeedbackByInterviewId({
           interviewId,
           userId,
         })
+      : null; */
+  const feedback =
+    userId && interviewId
+      ? {
+          totalScore: 85,
+          finalAssessment: "Good performance, but could improve on system design questions.",
+          createdAt: new Date().toISOString(),
+        }
       : null;
 
   const normalizedType = /mix/gi.test(type) ? "Mixed" : type;
