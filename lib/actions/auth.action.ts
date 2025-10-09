@@ -1,4 +1,4 @@
-/* "use server";
+ "use server";
 
 import { auth, db } from "@/firebase/admin";
 import { cookies } from "next/headers";
@@ -130,4 +130,4 @@ export async function isAuthenticated() {
   const user = await getCurrentUser();
   return !!user;
 }
- */
+

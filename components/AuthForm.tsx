@@ -4,21 +4,20 @@ import { z } from "zod";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
-// import { auth } from "@/firebase/client";
+import { auth } from "@/firebase/client";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-/* import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from "firebase/auth"; */
+
 
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
-// import { signIn, signUp } from "@/lib/actions/auth.action";
+import { signIn, signUp } from "@/lib/actions/auth.action";
 import FormField from "./FormField";
+import { createUserWithEmailAndPassword,signInWithEmailAndPassword } from "firebase/auth";
+// import { auth } from "@/firebase/admin";
 
 const authFormSchema = (type: FormType) => {
   return z.object({
@@ -42,7 +41,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
   });
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    /* try {
+    try {
       if (type === "sign-up") {
         const { name, email, password } = data;
 
@@ -71,7 +70,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
         const userCredential = await signInWithEmailAndPassword(
           auth,
-          email,
+          email,  
           password
         );
 
@@ -86,20 +85,20 @@ const AuthForm = ({ type }: { type: FormType }) => {
           idToken,
         });
 
-        toast.success("Signed in successfully.");
+       toast.success("Signed in successfully.");
         router.push("/");
       }
     } catch (error) {
       console.log(error);
       toast.error(`There was an error: ${error}`);
-    } */
-    if (type === "sign-in") {
-      toast.success("Signed in successfully.");
-      router.push("/");
-    } else {
-      toast.success("Account created successfully. Please sign in.");
-      router.push("/sign-in");
-    }
+    } 
+    // if (type === "sign-in") {
+    //   toast.success("Signed in successfully.");
+    //   router.push("/");
+    // } else {
+    //   toast.sauccess("Account created successfully. Please sign in.");
+    //   router.push("/sign-in");
+    // }
   };
 
   const isSignIn = type === "sign-in";
