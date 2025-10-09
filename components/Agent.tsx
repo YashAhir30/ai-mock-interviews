@@ -5,9 +5,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-// import { vapi } from "@/lib/vapi.sdk";
+import { vapi } from "@/lib/vapi.sdk";
 import { interviewer } from "@/constants";
-// import { createFeedback } from "@/lib/actions/general.action";
+
+import { createFeedback } from "@/lib/actions/general.action";
 
 enum CallStatus {
   INACTIVE = "INACTIVE",
@@ -35,7 +36,7 @@ const Agent = ({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [lastMessage, setLastMessage] = useState<string>("");
 
-  /* useEffect(() => {
+ useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
     };
@@ -80,9 +81,9 @@ const Agent = ({
       vapi.off("speech-end", onSpeechEnd);
       vapi.off("error", onError);
     };
-  }, []); */
+  }, []); 
 
-  /* useEffect(() => {
+ useEffect(() => {
     if (messages.length > 0) {
       setLastMessage(messages[messages.length - 1].content);
     }
@@ -105,20 +106,20 @@ const Agent = ({
     if (callStatus === CallStatus.FINISHED) {
       handleGenerateFeedback(messages);
     }
-  }, [callStatus, messages, router, interviewId, userId, feedbackId]); */
+  }, [callStatus, messages, router, interviewId, userId, feedbackId]); 
 
   const start = async () => {
     setCallStatus(CallStatus.CONNECTING);
-    /* const response = await vapi.start(interviewer);
+   const response = await vapi.start(interviewer);
 
     if (response) {
       console.log("Call started:", response);
-    } */
+    }
   };
 
   const stop = () => {
     setCallStatus(CallStatus.INACTIVE);
-    // vapi.stop();
+   vapi.stop();
   };
 
   return (
