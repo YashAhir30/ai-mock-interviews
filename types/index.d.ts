@@ -1,12 +1,15 @@
 interface Feedback {
   id: string;
   interviewId: string;
+  userId: string;
   totalScore: number;
-  categoryScores: Array<{
-    name: string;
-    score: number;
-    comment: string;
-  }>;
+  categoryScores: {
+    communication: number;
+    technicalKnowledge: number;
+    problemSolving: number;
+    culturalFit: number;
+    confidence: number;
+  };
   strengths: string[];
   areasForImprovement: string[];
   finalAssessment: string;
@@ -16,13 +19,23 @@ interface Feedback {
 interface Interview {
   id: string;
   role: string;
-  level: string;
-  questions: string[];
-  techstack: string[];
-  createdAt: string;
-  userId: string;
   type: string;
+  level: string;
+  techstack: string[];
+  questions: string[];
+  userId: string;
   finalized: boolean;
+  coverImage: string;
+  createdAt: string;
+  totalScore?: number;
+  categoryScores?: {
+    communication: number;
+    technicalKnowledge: number;
+    problemSolving: number;
+    culturalFit: number;
+    confidence: number;
+  };
+  status?: "completed" | "in-progress";
 }
 
 interface CreateFeedbackParams {
