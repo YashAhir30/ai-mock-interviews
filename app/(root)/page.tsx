@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import InterviewCard from "@/components/InterviewCard";
@@ -8,16 +9,16 @@ import { getCurrentUser } from "@/lib/actions/auth.action";
 import {
   getInterviewsByUserId,
   getLatestInterviews,
-} from "@/lib/actions/general.action"; 
+} from "@/lib/actions/general.action";
 
 async function Home() {
   const user = await getCurrentUser();
- 
+  if (!user) redirect("/sign-up");
 
   const [userInterviews, allInterview] = await Promise.all([
     getInterviewsByUserId(user?.id!),
     getLatestInterviews({ userId: user?.id! }),
-  ]); 
+  ]);
   // const userInterviews = [
   //   {
   //     id: "1",

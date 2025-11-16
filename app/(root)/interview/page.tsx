@@ -1,13 +1,12 @@
 import Agent from "@/components/Agent";
-// import { getCurrentUser } from "@/lib/actions/auth.action";
+import { getCurrentUser } from "@/lib/actions/auth.action";
+import { redirect } from "next/navigation";
 
 const Page = async () => {
-  // const user = await getCurrentUser();
-  const user = {
-    name: "John Doe",
-    id: "123",
-    profileURL: "/user-avatar.png",
-  };
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
+
+  const profileURL = user?.profileURL || "/user-avatar.png";
 
   return (
     <>
@@ -16,7 +15,7 @@ const Page = async () => {
       <Agent
         userName={user?.name!}
         userId={user?.id}
-        profileImage={user?.profileURL}
+        profileImage={profileURL}
         type="generate"
       />
     </>

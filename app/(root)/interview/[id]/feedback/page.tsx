@@ -4,32 +4,37 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import {
+  getFeedbackByInterviewId,
+  getInterviewById,
+  getFeedbackById,
+} from "@/lib/actions/general.action";
+import { getCurrentUser } from "@/lib/actions/auth.action";
 
-const Feedback = async ({ params }: RouteParams) => {
+const Feedback = async ({ params, searchParams }: any) => {
   const { id } = await params;
-  // const user = await getCurrentUser();
-  const user = { id: "123" };
 
-  // const interview = await getInterviewById(id);
-  // if (!interview) redirect("/");
-  const interview = { role: "Software Engineer" };
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
 
-  /* const feedback = await getFeedbackByInterviewId({
-    interviewId: id,
-    userId: user?.id!,
-  }); */
-  const feedback = {
-    totalScore: 85,
-    finalAssessment:
-      "Overall, a strong candidate with good communication skills.",
-    createdAt: new Date().toISOString(),
-    categoryScores: [
-      { name: "Technical Skills", score: 90, comment: "Excellent" },
-      { name: "Communication", score: 80, comment: "Very good" },
-    ],
-    strengths: ["Problem-solving", "Clear communication"],
-    areasForImprovement: ["System design knowledge"],
-  };
+  const interview = await getInterviewById(id);
+  if (!interview) redirect("/");
+
+  // support direct feedback id `?fid=...` or fallback to interview+user lookup
+  const { fid } = await searchParams;
+  const fidStr = fid as string | undefined;
+  let feedback = null;
+
+  if (fidStr) {
+    feedback = await getFeedbackById(fidStr);
+  } else {
+    feedback = await getFeedbackByInterviewId({
+      interviewId: id,
+      userId: user?.id!,
+    });
+  }
+
+  if (!feedback) redirect(`/interview/${id}`);
 
   return (
     <section className="section-feedback">

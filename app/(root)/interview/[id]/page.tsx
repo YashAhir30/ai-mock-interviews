@@ -3,34 +3,26 @@ import { redirect } from "next/navigation";
 
 import Agent from "@/components/Agent";
 import { getRandomInterviewCover } from "@/lib/utils";
-
-/* import {
+import {
   getFeedbackByInterviewId,
   getInterviewById,
 } from "@/lib/actions/general.action";
-import { getCurrentUser } from "@/lib/actions/auth.action"; */
+import { getCurrentUser } from "@/lib/actions/auth.action";
 import DisplayTechIcons from "@/components/DisplayTechIcons";
 
 const InterviewDetails = async ({ params }: RouteParams) => {
   const { id } = await params;
 
-  // const user = await getCurrentUser();
-  const user = { name: "John Doe", id: "123" };
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
 
-  // const interview = await getInterviewById(id);
-  // if (!interview) redirect("/");
-  const interview = {
-    role: "Software Engineer",
-    techstack: ["React", "Node.js", "TypeScript"],
-    type: "Technical",
-    questions: ["Question 1", "Question 2"],
-  };
+  const interview = await getInterviewById(id);
+  if (!interview) redirect("/");
 
-  /* const feedback = await getFeedbackByInterviewId({
+  const feedback = await getFeedbackByInterviewId({
     interviewId: id,
     userId: user?.id!,
-  }); */
-  const feedback = { id: "456" };
+  });
 
   return (
     <>
@@ -60,7 +52,7 @@ const InterviewDetails = async ({ params }: RouteParams) => {
         userId={user?.id}
         interviewId={id}
         type="interview"
-        questions={interview.questions}
+        questions={interview?.questions}
         feedbackId={feedback?.id}
       />
     </>

@@ -36,7 +36,7 @@ const Agent = ({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [lastMessage, setLastMessage] = useState<string>("");
 
- useEffect(() => {
+  useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
     };
@@ -81,9 +81,9 @@ const Agent = ({
       vapi.off("speech-end", onSpeechEnd);
       vapi.off("error", onError);
     };
-  }, []); 
+  }, []);
 
- useEffect(() => {
+  useEffect(() => {
     if (messages.length > 0) {
       setLastMessage(messages[messages.length - 1].content);
     }
@@ -99,18 +99,19 @@ const Agent = ({
       });
 
       if (success && id) {
-        router.push(`/interview/${interviewId}/feedback?fid=${id}`);
+        // Redirect to top-level feedback route which accepts a feedback id
+        router.push(`/feedback?fid=${id}`);
       }
     };
 
     if (callStatus === CallStatus.FINISHED) {
       handleGenerateFeedback(messages);
     }
-  }, [callStatus, messages, router, interviewId, userId, feedbackId]); 
+  }, [callStatus, messages, router, interviewId, userId, feedbackId]);
 
   const start = async () => {
     setCallStatus(CallStatus.CONNECTING);
-   const response = await vapi.start(interviewer);
+    const response = await vapi.start(interviewer);
 
     if (response) {
       console.log("Call started:", response);
@@ -118,8 +119,9 @@ const Agent = ({
   };
 
   const stop = () => {
-    setCallStatus(CallStatus.INACTIVE);
-   vapi.stop();
+    // mark as finished so feedback generation runs in the effect
+    setCallStatus(CallStatus.FINISHED);
+    vapi.stop();
   };
 
   return (

@@ -3,11 +3,15 @@ import Image from "next/image";
 import { ReactNode } from "react";
 
 import { redirect } from "next/navigation";
-import { isAuthenticated } from "@/lib/actions/auth.action";
+import { isAuthenticated, getCurrentUser } from "@/lib/actions/auth.action";
+import UserProfile from "@/components/UserProfile";
 
 const Layout = async ({ children }: { children: ReactNode }) => {
   const isUserAuthenticated = await isAuthenticated();
   if (!isUserAuthenticated) redirect("/sign-in");
+
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
 
   return (
     <div className="min-h-screen bg-background-primary">
@@ -27,7 +31,7 @@ const Layout = async ({ children }: { children: ReactNode }) => {
               </div>
               <h2 className="text-2xl font-bold gradient-text">PrepWise</h2>
             </Link>
-            
+
             <div className="flex items-center gap-4">
               <Link
                 href="/practice"
@@ -41,14 +45,16 @@ const Layout = async ({ children }: { children: ReactNode }) => {
               >
                 Dashboard
               </Link>
+              <UserProfile
+                userName={user?.name || "User"}
+                userEmail={user?.email || ""}
+              />
             </div>
           </div>
         </div>
       </nav>
 
-      <main className="pt-20 min-h-screen">
-        {children}
-      </main>
+      <main className="pt-20 min-h-screen">{children}</main>
     </div>
   );
 };

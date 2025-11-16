@@ -18,9 +18,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
       .join("");
 
     const { object } = await generateObject({
-      model: google("gemini-2.0-flash-001"
-       
-      ),
+      model: google("gemini-2.0-flash-001"),
       schema: feedbackSchema,
       prompt: `
         You are an AI interviewer analyzing a mock interview. Your task is to evaluate the candidate based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the candidate. If there are mistakes or areas for improvement, point them out.
@@ -38,16 +36,23 @@ export async function createFeedback(params: CreateFeedbackParams) {
         "You are a professional interviewer analyzing a mock interview. Your task is to evaluate the candidate based on structured categories",
     });
 
-    const feedback = {
-      interviewId: interviewId,
-      userId: userId,
-      totalScore: object.totalScore,
-      categoryScores: object.categoryScores,
-      strengths: object.strengths,
-      areasForImprovement: object.areasForImprovement,
-      finalAssessment: object.finalAssessment,
+    // Build feedback object but omit undefined values (Firestore rejects undefined)
+    const feedback: any = {
+      totalScore: object?.totalScore,
+      categoryScores: object?.categoryScores,
+      strengths: object?.strengths,
+      areasForImprovement: object?.areasForImprovement,
+      finalAssessment: object?.finalAssessment,
       createdAt: new Date().toISOString(),
     };
+
+    if (interviewId !== undefined && interviewId !== null) {
+      feedback.interviewId = interviewId;
+    }
+
+    if (userId !== undefined && userId !== null) {
+      feedback.userId = userId;
+    }
 
     let feedbackRef;
 
@@ -59,10 +64,35 @@ export async function createFeedback(params: CreateFeedbackParams) {
 
     await feedbackRef.set(feedback);
 
+    // Also update the interview document so user's dashboard can show feedback/score
+    try {
+      if (interviewId) {
+        await db.collection("interviews").doc(interviewId).update({
+          feedbackId: feedbackRef.id,
+          totalScore: object?.totalScore,
+          finalized: true,
+        });
+      }
+    } catch (err) {
+      // ignore if interview doc doesn't exist or update fails
+      console.error("Failed to update interview with feedback:", err);
+    }
+
     return { success: true, feedbackId: feedbackRef.id };
   } catch (error) {
     console.error("Error saving feedback:", error);
     return { success: false };
+  }
+}
+
+export async function getFeedbackById(id: string): Promise<Feedback | null> {
+  try {
+    const doc = await db.collection("feedback").doc(id).get();
+    if (!doc.exists) return null;
+    return { id: doc.id, ...doc.data() } as Feedback;
+  } catch (error) {
+    console.error("Error fetching feedback by id:", error);
+    return null;
   }
 }
 
@@ -107,6 +137,28 @@ export async function getLatestInterviews(
     id: doc.id,
     ...doc.data(),
   })) as Interview[];
+}
+
+export async function attachFeedbackToInterview(
+  interviewId: string,
+  feedbackId: string,
+  totalScore?: number
+) {
+  try {
+    await db
+      .collection("interviews")
+      .doc(interviewId)
+      .update({
+        feedbackId,
+        totalScore: totalScore ?? null,
+        finalized: true,
+      });
+
+    return true;
+  } catch (error) {
+    console.error("Failed to attach feedbackId to interview:", error);
+    return false;
+  }
 }
 
 export async function getInterviewsByUserId(
